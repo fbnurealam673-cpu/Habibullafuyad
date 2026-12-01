@@ -1,0 +1,10 @@
+import {query} from '@/lib/db';import Form from '@/components/Form';import {getCats} from '@/lib/pages';import {I,B} from '@/lib/ui';
+export const dynamic='force-dynamic';
+export default async function Categories(){
+  const cats=await getCats();
+  return <div className="max-w-4xl space-y-6"><div><h1 className="text-2xl font-bold text-slate-800">Categories</h1><p className="text-sm text-slate-500 mt-1">Every category you add here appears automatically in the website's <b>Category</b> menu and on the All Products page.</p></div>
+    <Form action="admin" className="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 flex flex-wrap gap-3 items-end"><input type="hidden" name="op" value="addcat"/><label className="text-xs font-semibold flex-1 min-w-[180px]">Category name (English)<input name="en" required className={I}/></label><label className="text-xs font-semibold flex-1 min-w-[180px]">Bangla name<input name="bn" className={I}/></label><button className={B}>＋ Add category</button></Form>
+    <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><table><thead><tr><th>Name (English)</th><th>Bangla name</th><th>Products</th><th></th></tr></thead><tbody>{cats.map(c=><tr key={c.id}>
+      <td colSpan={3}><Form action="admin" className="flex flex-wrap gap-3 items-center"><input type="hidden" name="op" value="editcat"/><input type="hidden" name="id" value={c.id}/><input name="en" defaultValue={c.name_en} required className={I+' !w-56'}/><input name="bn" defaultValue={c.name_bn||''} className={I+' !w-56'}/><span className="text-sm text-slate-500 w-20">{c.n} items</span><button className="text-blue-600 text-sm font-semibold">Save</button></Form></td>
+      <td className="text-right"><Form action="admin" confirm="Delete this category? Its products become Uncategorized." className="inline-block"><input type="hidden" name="op" value="delcat"/><input type="hidden" name="id" value={c.id}/><button className="text-red-600 text-sm">Delete</button></Form></td></tr>)}</tbody></table>{!cats.length&&<p className="p-6 text-sm text-slate-500">No categories yet.</p>}</div></div>;
+}

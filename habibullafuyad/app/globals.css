@@ -1,0 +1,40 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+body{font-family:'Hind Siliguri',sans-serif}
+/* ---- Admin panel polish ---- */
+.adm table{border-collapse:separate;border-spacing:0;width:100%}
+.adm thead th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#64748b;background:#f8fafc;padding:12px 14px;border-bottom:1px solid #e2e8f0;font-weight:700}
+.adm tbody td{padding:12px 14px;border-top:1px solid #f1f5f9;vertical-align:middle}
+.adm tbody tr{transition:background .15s}.adm tbody tr:hover{background:#f8fafc}
+.adm input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]):not([type=hidden]),.adm select,.adm textarea{border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;background:#fff;font-size:14px;transition:border-color .15s,box-shadow .15s;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.adm input.p-1,.adm select.p-1{padding:6px 8px;border-radius:8px}
+.adm input:hover,.adm select:hover,.adm textarea:hover{border-color:#94a3b8}
+.adm input:focus,.adm select:focus,.adm textarea:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 4px rgba(59,130,246,.15)}
+.adm input::placeholder,.adm textarea::placeholder{color:#94a3b8}
+.adm input[type=color]{padding:3px;border:1px solid #cbd5e1;border-radius:10px;cursor:pointer}
+.adm label>.block,.adm label.text-xs{letter-spacing:.01em}
+.adm details>summary{list-style:none}.adm details>summary::-webkit-details-marker{display:none}
+/* ---- Hero animation ---- */
+.ha-glow{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,var(--ac),transparent 68%);opacity:.55;filter:blur(36px);animation:ha-pulse 5s ease-in-out infinite}
+.ha-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.16)}
+.ha-r1{animation:ha-spin 70s linear infinite reverse}.ha-r2{inset:12%;border-style:dashed;animation:ha-spin 45s linear infinite}
+.ha-core{position:absolute;left:14%;right:14%;top:20%;bottom:20%;padding:5%;color:#fff;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.22);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:ha-float 6s ease-in-out infinite}
+.ha-bars{display:flex;align-items:flex-end;gap:6px;height:38%}
+.ha-bar{flex:1;border-radius:6px 6px 2px 2px;background:linear-gradient(to top,var(--ac),rgba(255,255,255,.65));transform-origin:bottom;animation:ha-grow 3s ease-in-out infinite}
+.ha-chip{position:absolute;display:flex;gap:8px;align-items:center;padding:9px 13px;border-radius:14px;background:rgba(255,255,255,.96);color:#0f172a;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 12px 30px rgba(0,0,0,.25);animation:ha-float 5s ease-in-out infinite}
+.ha-c1{top:6%;left:0}.ha-c2{top:12%;right:0;animation-delay:-1.5s}.ha-c3{bottom:10%;left:-2%;animation-delay:-3s}.ha-c4{bottom:4%;right:8%;animation-delay:-2s}
+@keyframes ha-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes ha-spin{to{transform:rotate(360deg)}}
+@keyframes ha-pulse{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:.8;transform:scale(1.08)}}
+@keyframes ha-grow{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.ha-glow,.ha-ring,.ha-core,.ha-bar,.ha-chip{animation:none!important}}
+/* ---- Same size and look for every form field inside admin/dashboard ---- */
+.adm input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]):not([type=hidden]),.adm select{min-height:44px;width:100%;font-weight:400}
+.adm textarea{width:100%;font-weight:400}
+.adm input.p-1,.adm select.p-1{min-height:0;width:auto}
+@media (max-width:640px){.adm input,.adm select,.adm textarea{font-size:16px}}
+/* ---- Admin mobile: tables scroll sideways instead of breaking the page ---- */
+@media (max-width:768px){.adm table{display:block;overflow-x:auto;white-space:nowrap;max-width:100%}.adm h1.text-3xl{font-size:1.5rem}}
+/* ---- Never let the page scroll sideways on phones ---- */
+html,body{max-width:100%;overflow-x:clip}
+img,video{max-width:100%}
+.grid>*{min-width:0}
