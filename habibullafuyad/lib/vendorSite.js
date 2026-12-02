@@ -27,12 +27,14 @@ export function buildVendorDefaultUrl(slug, reqOrigin = "") {
     .replace(/^www\./, "")
     .replace(/\/.*$/, "");
 
-  // মেইন ডোমেইন কানেক্ট করা থাকলে সাবডোমেইন URL দেবে
-  if (rootDomain && !rootDomain.endsWith(".vercel.app") && rootDomain !== "localhost") {
+  if (
+    rootDomain &&
+    !rootDomain.endsWith(".vercel.app") &&
+    rootDomain !== "localhost"
+  ) {
     return `https://${cleanSlug}.${rootDomain}`;
   }
 
-  // টেস্টিং মোডে পাথ-ভিত্তিক URL দেবে
   const base = reqOrigin || "https://habibullafuyad.vercel.app";
   return `${base}/store/${cleanSlug}`;
 }
