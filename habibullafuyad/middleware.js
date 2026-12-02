@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 
-// slug.ROOT_DOMAIN/path -> /store/slug/path ; seller's own domain -> /store/domain/path
-const IGNORED_PREFIXES = [
+const APP_PREFIXES = [
   "/api",
   "/_next",
   "/uploads",
@@ -20,49 +19,69 @@ function stripPort(h = "") {
 export function middleware(req) {
   const { pathname, search } = req.nextUrl;
 
-  if (IGNORED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+  if (APP_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     return NextResponse.next();
   }
 
   const rawHost =
     req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
-  const host = stripPort(rawHost);
+  const host = stripPort(rawHost).replace(/^www\./, "");
 
   if (!host) {
     return NextResponse.next();
   }
 
-  const root = stripPort(process.env.ROOT_DOMAIN || "localhost").replace(
+  const configuredRoot = stripPort(process.env.ROOT_DOMAIN || "").replace(
     /^www\./,
     ""
   );
-  const bare = host.replace(/^www\./, "");
+  const isVercelApp = host.endsWith(".vercel.app");
+  const isLocal =
+    host === "localhost" || host.startsWith("127.") || host.startsWith("[::]");
 
-  // মেইন ডোমেইন বা লোকালহোস্ট হলে সরাসরি যেতে দিন
-  if (
-    bare === root ||
-    bare === "localhost" ||
-    host.startsWith("127.") ||
-    host.startsWith("[::]")
-  ) {
+  // ১. টেস্টিং মোড (ROOT_DOMAIN সেট না থাকলে, লোকালহোস্টে বা .vercel.app মেইন সাইটে)
+  if (!configuredRoot || isLocal || host === configuredRoot || isVercelApp) {
+    // /store/... ইতিমধ্যেই থাকলে সরাসরি যেতে দিন
+    if (pathname.startsWith("/store")) {
+      return NextResponse.next();
+    }
+
+    // যেমন: /rahim -> /store/rahim
+    const segments = pathname.split("/").filter(Boolean);
+    if (segments.length === 1 && pathname !== "/") {
+      const u = req.nextUrl.clone();
+      u.pathname = `/store/${encodeURIComponent(segments[0])}`;
+      u.search = search;
+      return NextResponse.rewrite(u);
+    }
+
     return NextResponse.next();
   }
 
-  // সাবডোমেইন হলে (যেমন: rahim.yourdomain.com) শুধু 'rahim' নেবে, নাহলে কাস্টম ডোমেইন (যেমন: shop.client.com) নেবে
-  const key = bare.endsWith("." + root)
-    ? bare.slice(0, -(root.length + 1))
-    : bare;
+  // ২. মেইন ডোমেইনের সাবডোমেইন হলে (যেমন: rahim.yourdomain.com -> /store/rahim)
+  if (host.endsWith(`.${configuredRoot}`)) {
+    const subdomain = host.slice(0, -(configuredRoot.length + 1));
+    if (!subdomain || subdomain === "www" || subdomain === "app") {
+      return NextResponse.next();
+    }
 
-  if (!key || key === "www") {
-    return NextResponse.next();
+    const u = req.nextUrl.clone();
+    const restPath = pathname === "/" ? "" : pathname;
+    u.pathname = `/store/${encodeURIComponent(subdomain)}${restPath}`;
+    u.search = search;
+    return NextResponse.rewrite(u);
   }
 
-  const u = req.nextUrl.clone();
-  const path = pathname === "/" ? "" : pathname;
-  u.pathname = `/store/${encodeURIComponent(key)}${path}`;
-  u.search = search;
+  // ৩. ইউজারের নিজস্ব কাস্টম ডোমেইন হলে (যেমন: shop.client.com -> /store/shop.client.com)
+  if (!pathname.startsWith("/store")) {
+    const u = req.nextUrl.clone();
+    const restPath = pathname === "/" ? "" : pathname;
+    u.pathname = `/store/${encodeURIComponent(host)}${restPath}`;
+    u.search = search;
+    return NextResponse.rewrite(u);
+  }
 
-  return NextResponse.rewrite(u);
+  return NextResponse.next();
 }
 
 export const config = {
