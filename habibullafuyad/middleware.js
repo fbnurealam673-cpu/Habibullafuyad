@@ -39,14 +39,12 @@ export function middleware(req) {
   const isLocal =
     host === "localhost" || host.startsWith("127.") || host.startsWith("[::]");
 
-  // ১. টেস্টিং মোড (ROOT_DOMAIN সেট না থাকলে, লোকালহোস্টে বা .vercel.app মেইন সাইটে)
+  // ১. টেস্টিং মোড (ROOT_DOMAIN না থাকলে, লোকালহোস্ট বা .vercel.app মেইন সাইটে)
   if (!configuredRoot || isLocal || host === configuredRoot || isVercelApp) {
-    // /store/... ইতিমধ্যেই থাকলে সরাসরি যেতে দিন
     if (pathname.startsWith("/store")) {
       return NextResponse.next();
     }
 
-    // যেমন: /rahim -> /store/rahim
     const segments = pathname.split("/").filter(Boolean);
     if (segments.length === 1 && pathname !== "/") {
       const u = req.nextUrl.clone();
@@ -58,7 +56,7 @@ export function middleware(req) {
     return NextResponse.next();
   }
 
-  // ২. মেইন ডোমেইনের সাবডোমেইন হলে (যেমন: rahim.yourdomain.com -> /store/rahim)
+  // ২. মেইন ডোমেইনের সাবডোমেইন (যেমন: rahim.yourdomain.com -> /store/rahim)
   if (host.endsWith(`.${configuredRoot}`)) {
     const subdomain = host.slice(0, -(configuredRoot.length + 1));
     if (!subdomain || subdomain === "www" || subdomain === "app") {
@@ -72,7 +70,7 @@ export function middleware(req) {
     return NextResponse.rewrite(u);
   }
 
-  // ৩. ইউজারের নিজস্ব কাস্টম ডোমেইন হলে (যেমন: shop.client.com -> /store/shop.client.com)
+  // ৩. ইউজারের কাস্টম ডোমেইন (যেমন: shop.client.com -> /store/shop.client.com)
   if (!pathname.startsWith("/store")) {
     const u = req.nextUrl.clone();
     const restPath = pathname === "/" ? "" : pathname;
