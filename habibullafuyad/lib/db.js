@@ -3,6 +3,15 @@ import mysql from 'mysql2/promise';
 // One shared pool (reused across hot reloads in dev)
 const globalForDb = globalThis;
 
+const isLocalHost =
+  !process.env.DB_HOST ||
+  process.env.DB_HOST === 'localhost' ||
+  process.env.DB_HOST === '127.0.0.1';
+
+const useSsl =
+  process.env.DB_SSL === 'true' ||
+  (!isLocalHost && process.env.DB_SSL !== 'false');
+
 export const pool =
   globalForDb.__pool ||
   mysql.createPool({
@@ -14,6 +23,14 @@ export const pool =
     waitForConnections: true,
     connectionLimit: 10,
     charset: 'utf8mb4',
+    ...(useSsl
+      ? {
+          ssl: {
+            minVersion: 'TLSv1.2',
+            rejectUnauthorized: true,
+          },
+        }
+      : {}),
   });
 
 if (process.env.NODE_ENV !== 'production') globalForDb.__pool = pool;
