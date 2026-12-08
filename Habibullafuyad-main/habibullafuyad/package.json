@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@vercel/blob": "latest",
     "bcryptjs": "^3.0.3",
     "jose": "^6.2.19",
     "mysql2": "^3.11.0",
