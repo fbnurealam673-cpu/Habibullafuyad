@@ -8,15 +8,15 @@ export default function MobileMenu({cats=[],links=[],L}){
   useEffect(()=>{const k=e=>e.key==='Escape'&&setOpen(false);window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);},[]);
   const close=()=>setOpen(false);
   return <>
-    <button type="button" aria-label="Menu" aria-expanded={open} onClick={()=>setOpen(!open)} className="md:hidden w-10 h-10 -mr-1 flex items-center justify-center rounded-lg hover:bg-white/10 transition shrink-0">
+    <button type="button" aria-label="Menu" aria-expanded={open} onClick={()=>setOpen(!open)} className="lg:hidden w-10 h-10 -mr-1 flex items-center justify-center rounded-lg hover:bg-white/10 transition shrink-0">
       <span className="relative block w-5 h-4">
         <i className={`absolute left-0 w-5 h-0.5 bg-white rounded transition-all duration-200 ${open?'top-[7px] rotate-45':'top-0'}`}/>
         <i className={`absolute left-0 top-[7px] w-5 h-0.5 bg-white rounded transition-all duration-200 ${open?'opacity-0':''}`}/>
         <i className={`absolute left-0 w-5 h-0.5 bg-white rounded transition-all duration-200 ${open?'top-[7px] -rotate-45':'top-[14px]'}`}/>
       </span>
     </button>
-    {open&&<div className="md:hidden fixed inset-0 top-[57px] bg-black/50 z-30" onClick={close}/>}
-    <div className={`md:hidden absolute left-0 right-0 top-full z-40 bg-[color:var(--pr)] border-t border-white/10 shadow-2xl overflow-y-auto transition-all duration-300 ease-out ${open?'max-h-[calc(100vh-57px)] opacity-100':'max-h-0 opacity-0 pointer-events-none'}`}>
+    {open&&<div className="lg:hidden fixed inset-0 top-[57px] bg-black/50 z-30" onClick={close}/>}
+    <div className={`lg:hidden absolute left-0 right-0 top-full z-40 bg-[color:var(--pr)] border-t border-white/10 shadow-2xl overflow-y-auto transition-all duration-300 ease-out ${open?'max-h-[calc(100vh-57px)] opacity-100':'max-h-0 opacity-0 pointer-events-none'}`}>
       <div className="px-4 py-3">
         <button type="button" onClick={()=>setCat(!cat)} className="w-full flex items-center justify-between py-3 font-semibold border-b border-white/10">
           <span>{L.category}</span><span className={`text-xs transition-transform ${cat?'rotate-180':''}`}>▾</span>

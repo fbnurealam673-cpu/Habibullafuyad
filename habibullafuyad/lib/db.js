@@ -21,7 +21,12 @@ export const pool =
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME || 'freedesh',
     waitForConnections: true,
-    connectionLimit: 10,
+    connectionLimit: 5,
+    // serverless (Vercel): drop idle connections early so a dead one is never reused and hangs the page
+    maxIdle: 2,
+    idleTimeout: 10000,
+    enableKeepAlive: true,
+    connectTimeout: 8000,
     charset: 'utf8mb4',
     ...(useSsl
       ? {

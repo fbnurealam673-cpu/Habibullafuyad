@@ -38,3 +38,11 @@ body{font-family:'Hind Siliguri',sans-serif}
 html,body{max-width:100%;overflow-x:clip}
 img,video{max-width:100%}
 .grid>*{min-width:0}
+/* ---- Home page animation ---- */
+.ticker-track{display:flex;width:max-content;animation:tick 40s linear infinite}.ticker-group{display:flex}.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-50%)}}
+.rv{transition:opacity .6s ease,transform .6s ease,box-shadow .3s}.rv-off{opacity:0;transform:translateY(24px)}
+.card:not(.rv-off):hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(15,23,42,.12)}
+.card img{transition:transform .4s}.card:hover img{transform:scale(1.07)}
+.hero-in{animation:hin .8s ease both}@keyframes hin{from{opacity:0;transform:translateY(18px)}}
+@media (prefers-reduced-motion:reduce){.ticker-track,.hero-in{animation:none}.ticker-track{flex-wrap:wrap;width:auto}.ticker-group[aria-hidden=true]{display:none}.ticker-group{flex-wrap:wrap}}
