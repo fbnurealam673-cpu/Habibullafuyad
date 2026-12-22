@@ -45,3 +45,19 @@ export async function query(sql, params = []) {
   const [rows] = await pool.execute(sql, params);
   return rows;
 }
+
+// Runs several queries as one unit: if any of them fails, nothing is saved.
+export async function transaction(work) {
+  const c = await pool.getConnection();
+  try {
+    await c.beginTransaction();
+    const result = await work(async (sql, params = []) => (await c.execute(sql, params))[0]);
+    await c.commit();
+    return result;
+  } catch (e) {
+    await c.rollback();
+    throw e;
+  } finally {
+    c.release();
+  }
+}

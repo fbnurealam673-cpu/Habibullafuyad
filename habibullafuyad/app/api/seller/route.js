@@ -11,6 +11,9 @@ export async function POST(req){
     if(b.op==='product'){
       await ensureCols();
       const price=int(b.price,0,10000000);if(price===null)return J({error:'Please enter a valid price'},400);
+      const [w]=await query('SELECT wholesale_price FROM products WHERE id=?',[int(b.product,1,1e9,0)]);
+      if(!w)return J({error:'Product not found'},404);
+      if(price<w.wholesale_price)return J({error:'Price cannot be lower than the wholesale price ('+w.wholesale_price+'৳)'},400);
       const imgs=safeUrls([b.main,b.gallery].filter(Boolean).join('\n'),12);
       await query('UPDATE store_products SET sell_price=?,title=?,image=?,description=? WHERE store_id=? AND product_id=?',[price,str(b.title,200)||null,imgs,str(b.desc,5000)||null,s.id,int(b.product,1,1e9,0)]);await query('UPDATE store_products SET meta_title=?,meta_description=?,image_alt=? WHERE store_id=? AND product_id=?',[str(b.meta_title,160)||null,str(b.meta_description,300)||null,str(b.image_alt,200)||null,s.id,int(b.product,1,1e9,0)]);return J({msg:'Product updated'});}
     await ensureCols();

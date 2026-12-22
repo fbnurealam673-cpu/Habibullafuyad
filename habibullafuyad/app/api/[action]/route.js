@@ -1,4 +1,4 @@
-import {guard,limited,clientIp,readJson,fail,str,int,phoneOk,emailOk} from '@/lib/security';import {query} from '@/lib/db';import bcrypt from 'bcryptjs';import {setSession,getSession} from '@/lib/auth';import {cookies} from 'next/headers';
+import {guard,limited,clientIp,readJson,fail,str,int,phoneOk,emailOk} from '@/lib/security';import {query,transaction} from '@/lib/db';import bcrypt from 'bcryptjs';import {setSession,getSession} from '@/lib/auth';import {cookies} from 'next/headers';
 const J=(o,s=200)=>Response.json(o,{status:s});
 // store names that must not become a subdomain (slug.yourdomain.com)
 const RESERVED=['www','admin','api','app','mail','ftp','smtp','ns1','ns2','store','stores','uploads','dashboard','login','register','products','product','contact','support','root','static','cdn','test','faq','videos','top-selling','become-seller'];
@@ -21,9 +21,12 @@ export async function POST(req,{params}){
       const pk=int(b.package,1,1e9),ds=int(b.district,1,1e9);
       if(!pk||!ds||!(await query('SELECT id FROM packages WHERE id=? AND is_active=1',[pk])).length||!(await query('SELECT id FROM districts WHERE id=?',[ds])).length)return J({error:'Please choose a valid package and branch'},400);
       if((await query('SELECT id FROM stores WHERE slug=?',[slug])).length||(await query('SELECT id FROM users WHERE email=? OR phone=?',[email,phone])).length)return J({error:'Email, phone or store name already used'},400);
-      const u=await query('INSERT INTO users(name,phone,email,password_hash) VALUES(?,?,?,?)',[name,phone,email,await bcrypt.hash(pw,10)]);
       const r=b.ref?await query('SELECT id FROM stores WHERE slug=?',[str(b.ref,60).toLowerCase()]):[];
-      await query('INSERT INTO stores(owner_id,slug,store_name,package_id,district_id,referrer_store_id,brand_name) VALUES(?,?,?,?,?,?,?)',[u.insertId,slug,store,pk,ds,r[0]?.id??null,store]);
+      const hash=await bcrypt.hash(pw,10);
+      await transaction(async q=>{
+      const u=await q('INSERT INTO users(name,phone,email,password_hash) VALUES(?,?,?,?)',[name,phone,email,hash]);
+      await q('INSERT INTO stores(owner_id,slug,store_name,package_id,district_id,referrer_store_id,brand_name) VALUES(?,?,?,?,?,?,?)',[u.insertId,slug,store,pk,ds,r[0]?.id??null,store]);
+      });
       return J({msg:'Registered! Wait for admin approval.',go:'/login'});
     }
     if(a==='login'){
@@ -36,22 +39,14 @@ export async function POST(req,{params}){
       if(u.status!=='active')return J({error:'Account is waiting for admin approval'},403);
       await setSession(u);return J({go:u.role==='admin'?'/admin':'/dashboard'});
     }
-    if(a==='order'){
-      const [s]=await query("SELECT id FROM stores WHERE slug=? AND approval_status='approved'",[str(b.slug,60)]);
-      const [p]=s?await query('SELECT p.wholesale_price,sp.sell_price FROM store_products sp JOIN products p ON p.id=sp.product_id WHERE sp.store_id=? AND sp.product_id=? AND p.is_active=1',[s.id,int(b.product,1,1e9,0)]):[];
-      if(!p)return J({error:'Product not found'},404);
-      if(!str(b.name,120)||!phoneOk(b.phone)||!str(b.address,255))return J({error:'Please enter your name, phone and address'},400);
-      const q=int(b.qty,1,100,1);
-      const o=await query('INSERT INTO orders(store_id,customer_name,customer_phone,customer_address,payment_method,total) VALUES(?,?,?,?,?,?)',[s.id,str(b.name,120),str(b.phone,20),str(b.address,255),str(b.pay||'COD',30),p.sell_price*q]);
-      await query('INSERT INTO order_items(order_id,product_id,qty,wholesale_price,sell_price) VALUES(?,?,?,?,?)',[o.insertId,int(b.product,1,1e9),q,p.wholesale_price,p.sell_price]);
-      return J({msg:'Order placed! We will call you.'});
-    }
     const [s]=me?.role==='seller'?await query('SELECT id FROM stores WHERE owner_id=?',[me.id]):[];
     if(['addp','rmp','settings'].includes(a)&&!s)return J({error:'Store not found'},404);
     if(a==='addp'){
       const pid=int(b.product,1,1e9),price=int(b.price,0,10000000);
       if(!pid||price===null)return J({error:'Please enter a valid price'},400);
-      if(!(await query('SELECT id FROM products WHERE id=? AND is_active=1',[pid])).length)return J({error:'Product not found'},404);
+      const [w]=await query('SELECT wholesale_price FROM products WHERE id=? AND is_active=1',[pid]);
+      if(!w)return J({error:'Product not found'},404);
+      if(price<w.wholesale_price)return J({error:'Price cannot be lower than the wholesale price ('+w.wholesale_price+'৳)'},400);
       await query('INSERT INTO store_products(store_id,product_id,sell_price) VALUES(?,?,?) ON DUPLICATE KEY UPDATE sell_price=VALUES(sell_price)',[s.id,pid,price]);return J({msg:'Saved to your store'});}
     if(a==='rmp'){await query('DELETE FROM store_products WHERE store_id=? AND product_id=?',[s.id,int(b.product,1,1e9,0)]);return J({});}
     if(a==='settings')return J({error:'Use the vendor dashboard to change store settings'},400);

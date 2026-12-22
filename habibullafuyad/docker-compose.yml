@@ -2,6 +2,6 @@
 services:
   db:
     image: mysql:8
-    environment: {MYSQL_ALLOW_EMPTY_PASSWORD: "yes", MYSQL_DATABASE: habibullafuyad}
+    environment: {MYSQL_ALLOW_EMPTY_PASSWORD: "yes", MYSQL_DATABASE: freedesh}
     ports: ["3306:3306"]
     volumes: ["./database/habibullafuyad_full.sql:/docker-entrypoint-initdb.d/init.sql"]
