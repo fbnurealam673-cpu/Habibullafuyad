@@ -10,7 +10,7 @@ export default async function SiteShell({children,S}){
   S=S||await getSettings();const t=T();
   let cats=[],pages=[];try{cats=await getCats();}catch{}pages=await menuPages();
   const PHONE=S.phone||CFG.phone,MAIL=S.email||CFG.email,_c=await ensureCols(),nm=c=>t(c.name_bn||c.name_en,c.name_en);
-  const links=[['/#new',t('টপ সেলিং প্রোডাক্ট','Top Selling Products')],['/products',t('সব প্রোডাক্ট','All Products')],['/register',t('সেলার হোন','Become a Seller')],['/#video',t('ভিডিও','Video')],['/#faq',t('জিজ্ঞাসা','FAQ')],['/contact',t('যোগাযোগ','Contact')],...pages.map(p=>['/p/'+p.slug,p.title])];
+  const links=[['/top-selling',t('টপ সেলিং প্রোডাক্ট','Top Selling Products')],['/products',t('সব প্রোডাক্ট','All Products')],['/become-seller',t('সেলার হোন','Become a Seller')],['/videos',t('ভিডিও','Video')],['/faq',t('জিজ্ঞাসা','FAQ')],['/contact',t('যোগাযোগ','Contact')],...pages.map(p=>['/p/'+p.slug,p.title])];
   let pop=null;if(S.popup_on!=='0')try{const p=await popupProduct(S.popup_product||'');
     if(p){const title=t(p.title_bn||p.title_en,p.title_en);pop={id:p.id,title,alt:p.image_alt||title,img:String(p.image||'').split(/[\n,]+/)[0]||'/uploads/gallery-1.svg',price:S.popup_price==='0'?0:Number(p.suggested_price)||0};}}catch(e){console.error('popup',e.message);}
   const comm=[['WhatsApp চ্যানেল',S.wa_channel],['Telegram চ্যানেল',S.tg_url],['ফেসবুক পেজ',S.fb_url]].filter(x=>/^https?:\/\//i.test(x[1]||''));
@@ -27,7 +27,7 @@ export default async function SiteShell({children,S}){
     {children}
     <footer id="foot" className="bg-[#111] text-gray-300 text-sm pt-12 pb-6"><div className={`${W} grid sm:grid-cols-2 lg:grid-cols-5 gap-8`}>
       <div>{S.logo?<img src={S.logo} alt={S.site_name||BRAND} className="h-10"/>:<b className="text-white text-2xl">{S.site_name||BRAND}</b>}<p className="mt-3">{S.about_short||'পণ্য না কিনেই অনলাইন ব্যবসা শুরু করার প্ল্যাটফর্ম।'}</p></div>
-      <div><b className="text-white text-base">লিংক</b><div className="mt-3 space-y-3"><Link href="/products" className="block">{t('সব প্রোডাক্ট','All products')}</Link><Link href="/#faq" className="block">সাধারণ জিজ্ঞাসা</Link><Link href="/contact" className="block">{t('যোগাযোগ','Contact us')}</Link>{pages.map(p=><Link key={p.slug} href={'/p/'+p.slug} className="block">{p.title}</Link>)}</div></div>
+      <div><b className="text-white text-base">লিংক</b><div className="mt-3 space-y-3"><Link href="/products" className="block">{t('সব প্রোডাক্ট','All products')}</Link><Link href="/faq" className="block">সাধারণ জিজ্ঞাসা</Link><Link href="/contact" className="block">{t('যোগাযোগ','Contact us')}</Link>{pages.map(p=><Link key={p.slug} href={'/p/'+p.slug} className="block">{p.title}</Link>)}</div></div>
       <div><b className="text-white text-base">কমিউনিটি</b><div className="mt-3 space-y-3">{comm.map(([n,u])=><a key={n} href={u} target="_blank" rel="noopener noreferrer" className="block">{n}</a>)}</div></div>
       <div><b className="text-white text-base">সেলার</b><div className="mt-3 space-y-3"><Link href="/login" className="block text-blue-500">সেলার লগইন</Link><Link href="/register" className="block text-blue-500">সেলার রেজিস্টার</Link></div></div>
       <div><b className="text-white text-base">যোগাযোগ</b><p className="mt-3 whitespace-pre-line">{S.address||CFG.address}</p><p className="mt-3">হটলাইন: <a href={'tel:'+PHONE}>{PHONE}</a></p><p className="mt-3 break-all"><a href={'mailto:'+MAIL}>{MAIL}</a></p></div></div>

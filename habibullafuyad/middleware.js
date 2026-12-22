@@ -11,6 +11,12 @@ const APP_PREFIXES = [
   "/login",
   "/register",
   "/store",
+  "/top-selling",
+  "/videos",
+  "/faq",
+  "/become-seller",
+  "/sitemap.xml",
+  "/robots.txt",
 ];
 
 function stripPort(h = "") {
@@ -85,5 +91,5 @@ export function middleware(req) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next|uploads|favicon.ico).*)"],
+  matcher: ["/((?!api|_next|uploads|favicon.ico|sitemap.xml|robots.txt).*)"],
 };

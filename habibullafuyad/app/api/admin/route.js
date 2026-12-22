@@ -1,8 +1,9 @@
-import bcrypt from 'bcryptjs';import {ensurePk} from '@/lib/ensurePk';import {ensureCols} from '@/lib/ensure';import {guard,readJson,fail,str} from '@/lib/security';import {query} from '@/lib/db';import {getSession,setSession} from '@/lib/auth';import {ensurePages,mk,slugify,RESERVED} from '@/lib/pages';import {TYPES} from '@/lib/blocks-def';
+import {revalidateTag} from 'next/cache';import bcrypt from 'bcryptjs';import {ensurePk} from '@/lib/ensurePk';import {ensureCols} from '@/lib/ensure';import {guard,readJson,fail,str} from '@/lib/security';import {query} from '@/lib/db';import {getSession,setSession} from '@/lib/auth';import {ensurePages,mk,slugify,RESERVED} from '@/lib/pages';import {TYPES} from '@/lib/blocks-def';
 const J=(o,s=200)=>Response.json(o,{status:s});
 const KEYS=['whatsapp','whatsapp_msg','hero_btn1_link','reg_tagline','site_name','logo','favicon','primary','accent','hero_title','hero_sub','hero_image','meta_title','meta_description','phone','email','address','footer_text','server_ip','cname','ns1','ns2','ga_id','gtm_id','pixel_id','gsc_code','popup_on','popup_delay','popup_product','popup_price','map_embed','fb_url','tg_url','wa_channel','about_short'];
 const dom=d=>String(d||'').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'').trim()||null;
 export async function POST(req){
+  revalidateTag('site');
   const _g=guard(req,'admin',120,60000);if(_g)return _g;
   const me=await getSession(),b=await readJson(req);
   if(me?.role!=='admin')return J({error:'Admin only'},401);

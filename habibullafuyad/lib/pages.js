@@ -1,4 +1,4 @@
-import {query} from '@/lib/db';import {getSettings} from '@/lib/settings';import {ensureCols} from '@/lib/ensure';import {BLOCKS,TYPES} from '@/lib/blocks-def';
+import {unstable_cache} from 'next/cache';import {query} from '@/lib/db';import {getSettings} from '@/lib/settings';import {ensureCols} from '@/lib/ensure';import {BLOCKS,TYPES} from '@/lib/blocks-def';
 // Builder pages live in table site_pages (created automatically). System pages: home (extra sections), contact, products.
 export const uid=()=>Math.random().toString(36).slice(2,9);
 export const mk=(type,props={})=>({id:uid(),type,props:{...BLOCKS[type].def,...props}});
@@ -20,8 +20,9 @@ export async function ensurePages(){
 export const parseBlocks=v=>{try{const a=JSON.parse(v||'[]');return Array.isArray(a)?a.filter(b=>b&&TYPES.includes(b.type)):[];}catch{return [];}};
 export async function getPage(slug){await ensurePages();const [p]=await query('SELECT * FROM site_pages WHERE slug=?',[slug]);return p?{...p,blocks:parseBlocks(p.blocks)}:null;}
 export async function getPageById(id){await ensurePages();const [p]=await query('SELECT * FROM site_pages WHERE id=?',[id]);return p?{...p,blocks:parseBlocks(p.blocks)}:null;}
-export async function getCats(){return query('SELECT c.id,c.name_en,c.name_bn,c.slug,(SELECT COUNT(*) FROM products p WHERE p.category_id=c.id AND p.is_active=1) n FROM categories c ORDER BY c.name_en');}
-export async function menuPages(){try{await ensurePages();return await query("SELECT title,slug FROM site_pages WHERE kind='custom' AND is_published=1 AND show_in_menu=1 ORDER BY sort_order,id");}catch{return [];}}
+export const getCats=unstable_cache(async()=>{return query('SELECT c.id,c.name_en,c.name_bn,c.slug,(SELECT COUNT(*) FROM products p WHERE p.category_id=c.id AND p.is_active=1) n FROM categories c ORDER BY c.name_en');},['cats'],{revalidate:60,tags:['site']});
+const menuCached=unstable_cache(async()=>{await ensurePages();return query("SELECT title,slug FROM site_pages WHERE kind='custom' AND is_published=1 AND show_in_menu=1 ORDER BY sort_order,id");},['menu'],{revalidate:60,tags:['site']});
+export async function menuPages(){try{return await menuCached();}catch{return [];}}
 const PCOLS='p.id,p.title_en,p.title_bn,p.image,p.image_alt,p.in_stock,p.is_new,c.slug cat_slug,COALESCE(c.name_bn,c.name_en) cat_bn,c.name_en cat_en';
 export async function latestProducts(cat,n=8){
   await ensureCols();n=Math.min(Math.max(parseInt(n)||8,1),40);

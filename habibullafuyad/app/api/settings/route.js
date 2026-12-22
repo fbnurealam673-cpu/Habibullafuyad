@@ -1,6 +1,7 @@
-import {guard,readJson,fail,str,color,safeUrl,safeUrls,domainOk} from '@/lib/security';import {query} from '@/lib/db';import {getSession} from '@/lib/auth';
+import {revalidateTag} from 'next/cache';import {guard,readJson,fail,str,color,safeUrl,safeUrls,domainOk} from '@/lib/security';import {query} from '@/lib/db';import {getSession} from '@/lib/auth';
 // Old "store settings" endpoint (the vendor dashboard now uses /api/seller). Kept working, with every value checked.
 export async function POST(req){
+  revalidateTag('site');
   const _g=guard(req,'settings',60,60000);if(_g)return _g;
   const me=await getSession(),b=await readJson(req);
   if(me?.role!=='seller')return Response.json({error:'Login required'},{status:401});

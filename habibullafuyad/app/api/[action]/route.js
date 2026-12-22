@@ -1,7 +1,7 @@
 import {guard,limited,clientIp,readJson,fail,str,int,phoneOk,emailOk} from '@/lib/security';import {query} from '@/lib/db';import bcrypt from 'bcryptjs';import {setSession,getSession} from '@/lib/auth';import {cookies} from 'next/headers';
 const J=(o,s=200)=>Response.json(o,{status:s});
 // store names that must not become a subdomain (slug.yourdomain.com)
-const RESERVED=['www','admin','api','app','mail','ftp','smtp','ns1','ns2','store','stores','uploads','dashboard','login','register','products','product','contact','support','root','static','cdn','test'];
+const RESERVED=['www','admin','api','app','mail','ftp','smtp','ns1','ns2','store','stores','uploads','dashboard','login','register','products','product','contact','support','root','static','cdn','test','faq','videos','top-selling','become-seller'];
 // a real bcrypt hash used to keep the timing the same when the account does not exist
 const DUMMY='$2a$10$xB3kbcsIi..2y.VNW6oAbuJ6bzgAV4tgP.u6ifoLdGKp38Cb./KiK';
 export async function POST(req,{params}){

@@ -7,7 +7,8 @@ const L=v=>String(v||'').split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
 export default async function Product({params}){
   await ensureCols();const t=T(),[p]=await query('SELECT p.*,c.name_en cat_en,c.name_bn cat_bn,c.slug cat_slug FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.id=? AND p.is_active=1',[params.id]);if(!p)notFound();
   let g=p.gallery;if(typeof g==='string')try{g=JSON.parse(g)}catch{g=[]};const gal=[...new Set([...L(p.image),...(Array.isArray(g)?g:[])])].filter(Boolean);
-  return <SiteShell><main className="max-w-[1100px] mx-auto px-6 py-10 grid md:grid-cols-2 gap-8">
+  const ld={'@context':'https://schema.org','@type':'Product',name:p.title_bn||p.title_en,description:p.meta_description||p.description_en||undefined,image:gal.filter(u=>/^https?:/.test(u))};
+  return <SiteShell><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(ld).replace(/</g,'\\u003c')}}/><main className="max-w-[1100px] mx-auto px-6 py-10 grid md:grid-cols-2 gap-8">
     <Gallery key={p.id} images={gal} alt={p.image_alt||p.title_bn||p.title_en}/>
     <div>{p.cat_en&&<Link href={'/products?cat='+p.cat_slug} className="text-xs text-gray-500">{t(p.cat_bn||p.cat_en,p.cat_en)}</Link>}<h1 className="text-2xl font-bold mt-1">{t(p.title_bn||p.title_en,p.title_en)}</h1>
       <span className={`inline-block mt-2 text-xs text-white rounded px-2 py-0.5 ${p.in_stock?'bg-emerald-700':'bg-gray-500'}`}>{p.in_stock?'In stock':'Out of stock'}</span>

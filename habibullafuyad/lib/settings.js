@@ -1,3 +1,4 @@
-import {cache} from 'react';
-import {query} from '@/lib/db';
-export const getSettings=cache(async function(){try{const r=await query('SELECT k,v FROM main_settings');return Object.fromEntries(r.map(x=>[x.k,x.v]));}catch{return {};}});
+import {unstable_cache} from 'next/cache';import {query} from '@/lib/db';
+// cached across visitors; admin saves clear it through the 'site' tag
+const load=unstable_cache(async()=>Object.fromEntries((await query('SELECT k,v FROM main_settings')).map(x=>[x.k,x.v])),['settings'],{revalidate:60,tags:['site']});
+export async function getSettings(){try{return await load();}catch{return {};}}
