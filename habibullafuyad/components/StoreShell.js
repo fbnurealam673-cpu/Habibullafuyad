@@ -1,5 +1,5 @@
 'use client';
-import {useState,useEffect} from 'react';import Link from 'next/link';import {getCart} from '@/lib/cart';import {sl} from '@/lib/slug';import DragScroll from './DragScroll';
+import {useState,useEffect} from 'react';import Link from 'next/link';import {getCart} from '@/lib/cart';import {sl} from '@/lib/slug';import DragScroll from './DragScroll';import Tracking from './Tracking';import {ids} from '@/lib/seo';
 const Ico={
   fb:<svg viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path d="M13.5 22v-8.2h2.8l.5-3.3h-3.3V8.4c0-.9.4-1.7 1.8-1.7h1.6V3.8c-.3 0-1.3-.2-2.4-.2-2.5 0-4.2 1.5-4.2 4.3v2.6H7.5v3.3h2.8V22h3.2z"/></svg>,
   tt:<svg viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path d="M16.6 2h-3.3v12.9a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V8.9a6 6 0 1 0 5.2 5.9V8.5a7.2 7.2 0 0 0 4.2 1.4V6.6a4.2 4.2 0 0 1-4.2-4.6z"/></svg>,
@@ -10,6 +10,7 @@ export default function StoreShell({s,groups=[],children}){
   const c=s.color||'#1d4ed8',h=s.home?.foot||{},[n,setN]=useState(0);
   useEffect(()=>{const f=()=>setN(Object.values(getCart(s.slug)).reduce((a,b)=>a+b,0));f();window.addEventListener('cartchange',f);return()=>window.removeEventListener('cartchange',f);},[s.slug]);
   return <div className="bg-white text-gray-800 min-h-screen flex flex-col">
+    <Tracking {...ids(s.track)}/>
     <header className="max-w-6xl mx-auto w-full px-3 sm:px-4 py-3 flex items-center gap-2 sm:gap-4">
       <Link href="/">{s.logo?<img src={s.logo} alt="" className="h-11 w-11 sm:h-14 sm:w-14 shrink-0 rounded-full object-cover"/>:<span style={{borderColor:c,color:c}} className="h-11 w-11 sm:h-14 sm:w-14 shrink-0 rounded-full border-4 flex items-center justify-center font-bold text-lg sm:text-xl">{(s.brand||'S')[0]}</span>}</Link>
       <form action="/" className="flex-1 min-w-0 flex rounded-full border-2 overflow-hidden" style={{borderColor:c}}><input name="q" placeholder="Search for products" className="flex-1 min-w-0 w-full px-3 sm:px-4 py-2 text-base sm:text-sm outline-none"/><button style={{background:c}} className="px-3 sm:px-4 shrink-0 text-white">🔍</button></form>

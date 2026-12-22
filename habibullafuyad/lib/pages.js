@@ -1,4 +1,4 @@
-import {query} from '@/lib/db';import {getSettings} from '@/lib/settings';import {BLOCKS,TYPES} from '@/lib/blocks-def';
+import {query} from '@/lib/db';import {getSettings} from '@/lib/settings';import {ensureCols} from '@/lib/ensure';import {BLOCKS,TYPES} from '@/lib/blocks-def';
 // Builder pages live in table site_pages (created automatically). System pages: home (extra sections), contact, products.
 export const uid=()=>Math.random().toString(36).slice(2,9);
 export const mk=(type,props={})=>({id:uid(),type,props:{...BLOCKS[type].def,...props}});
@@ -22,13 +22,13 @@ export async function getPage(slug){await ensurePages();const [p]=await query('S
 export async function getPageById(id){await ensurePages();const [p]=await query('SELECT * FROM site_pages WHERE id=?',[id]);return p?{...p,blocks:parseBlocks(p.blocks)}:null;}
 export async function getCats(){return query('SELECT c.id,c.name_en,c.name_bn,c.slug,(SELECT COUNT(*) FROM products p WHERE p.category_id=c.id AND p.is_active=1) n FROM categories c ORDER BY c.name_en');}
 export async function menuPages(){try{await ensurePages();return await query("SELECT title,slug FROM site_pages WHERE kind='custom' AND is_published=1 AND show_in_menu=1 ORDER BY sort_order,id");}catch{return [];}}
-const PCOLS='p.id,p.title_en,p.title_bn,p.image,p.in_stock,p.is_new,c.slug cat_slug,COALESCE(c.name_bn,c.name_en) cat_bn,c.name_en cat_en';
+const PCOLS='p.id,p.title_en,p.title_bn,p.image,p.image_alt,p.in_stock,p.is_new,c.slug cat_slug,COALESCE(c.name_bn,c.name_en) cat_bn,c.name_en cat_en';
 export async function latestProducts(cat,n=8){
-  n=Math.min(Math.max(parseInt(n)||8,1),40);
+  await ensureCols();n=Math.min(Math.max(parseInt(n)||8,1),40);
   return query(`SELECT ${PCOLS} FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.is_active=1 ${cat?'AND c.slug=?':''} ORDER BY p.id DESC LIMIT ${n}`,cat?[cat]:[]);
 }
-export async function searchProducts({q='',cat='',page=1,per=24}){
-  const w=['p.is_active=1'],a=[];q=String(q||'').trim().slice(0,80);
+export async function searchProducts({q='',cat='',page=1,per=35}){
+  await ensureCols();const w=['p.is_active=1'],a=[];q=String(q||'').trim().slice(0,80);
   if(q){w.push('(p.title_en LIKE ? OR p.title_bn LIKE ?)');a.push('%'+q+'%','%'+q+'%');}
   if(cat){w.push('c.slug=?');a.push(cat);}
   const [{n}]=await query(`SELECT COUNT(*) n FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE ${w.join(' AND ')}`,a);

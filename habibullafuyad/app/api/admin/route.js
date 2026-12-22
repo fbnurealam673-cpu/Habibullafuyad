@@ -1,6 +1,6 @@
-import bcrypt from 'bcryptjs';import {ensurePk} from '@/lib/ensurePk';import {guard,readJson,fail} from '@/lib/security';import {query} from '@/lib/db';import {getSession,setSession} from '@/lib/auth';import {ensurePages,mk,slugify,RESERVED} from '@/lib/pages';import {TYPES} from '@/lib/blocks-def';
+import bcrypt from 'bcryptjs';import {ensurePk} from '@/lib/ensurePk';import {ensureCols} from '@/lib/ensure';import {guard,readJson,fail,str} from '@/lib/security';import {query} from '@/lib/db';import {getSession,setSession} from '@/lib/auth';import {ensurePages,mk,slugify,RESERVED} from '@/lib/pages';import {TYPES} from '@/lib/blocks-def';
 const J=(o,s=200)=>Response.json(o,{status:s});
-const KEYS=['whatsapp','whatsapp_msg','hero_btn1_link','reg_tagline','site_name','logo','favicon','primary','accent','hero_title','hero_sub','hero_image','meta_title','meta_description','phone','email','address','footer_text','server_ip','cname','ns1','ns2'];
+const KEYS=['whatsapp','whatsapp_msg','hero_btn1_link','reg_tagline','site_name','logo','favicon','primary','accent','hero_title','hero_sub','hero_image','meta_title','meta_description','phone','email','address','footer_text','server_ip','cname','ns1','ns2','ga_id','gtm_id','pixel_id','gsc_code','popup_on','popup_delay','popup_product','popup_price','map_embed','fb_url','tg_url','wa_channel','about_short'];
 const dom=d=>String(d||'').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'').trim()||null;
 export async function POST(req){
   const _g=guard(req,'admin',120,60000);if(_g)return _g;
@@ -9,8 +9,10 @@ export async function POST(req){
   try{
     if(b.op==='product'){
       const v=[b.cat||null,b.en,b.bn||b.en,b.desc||null,b.w,b.s||null,b.image||null,b.stock?1:0,b.isnew?1:0,b.active?1:0,JSON.stringify(String(b.gallery||'').split(/[\n,]+/).map(x=>x.trim()).filter(Boolean))];
+      await ensureCols();let pid=b.id;
       if(b.id)await query('UPDATE products SET category_id=?,title_en=?,title_bn=?,description_en=?,wholesale_price=?,suggested_price=?,image=?,in_stock=?,is_new=?,is_active=?,gallery=? WHERE id=?',[...v,b.id]);
-      else await query('INSERT INTO products(category_id,title_en,title_bn,description_en,wholesale_price,suggested_price,image,in_stock,is_new,is_active,gallery) VALUES(?,?,?,?,?,?,?,?,?,?,?)',v);
+      else pid=(await query('INSERT INTO products(category_id,title_en,title_bn,description_en,wholesale_price,suggested_price,image,in_stock,is_new,is_active,gallery) VALUES(?,?,?,?,?,?,?,?,?,?,?)',v)).insertId;
+      await query('UPDATE products SET meta_title=?,meta_description=?,image_alt=? WHERE id=?',[str(b.meta_title,160)||null,str(b.meta_description,300)||null,str(b.image_alt,200)||null,pid]);
       return J({msg:b.id?'Product updated':'Product published',go:'/admin/products'});
     }
     if(b.op==='delproduct'){await query('UPDATE products SET is_active=0 WHERE id=?',[b.id]);return J({});}

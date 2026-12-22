@@ -1,4 +1,4 @@
-import {guard,readJson,fail,str,int,color,safeUrl,safeUrls,domainOk} from '@/lib/security';import {query} from '@/lib/db';import {getSession} from '@/lib/auth';import {ensureCols} from '@/lib/ensure';
+import {guard,readJson,fail,str,int,color,safeUrl,safeUrls,domainOk} from '@/lib/security';import {query} from '@/lib/db';import {getSession} from '@/lib/auth';import {gsc} from '@/lib/seo';import {ensureCols} from '@/lib/ensure';
 const J=(o,s=200)=>Response.json(o,{status:s}),ST=['pending','confirmed','shipped','delivered','cancelled'];
 const slugify=t=>(String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'page')+'-'+Math.random().toString(36).slice(2,6);
 export async function POST(req){
@@ -9,9 +9,10 @@ export async function POST(req){
     const [s]=await query('SELECT id FROM stores WHERE owner_id=?',[me.id]);
     if(!s)return J({error:'Store not found'},404);
     if(b.op==='product'){
+      await ensureCols();
       const price=int(b.price,0,10000000);if(price===null)return J({error:'Please enter a valid price'},400);
       const imgs=safeUrls([b.main,b.gallery].filter(Boolean).join('\n'),12);
-      await query('UPDATE store_products SET sell_price=?,title=?,image=?,description=? WHERE store_id=? AND product_id=?',[price,str(b.title,200)||null,imgs,str(b.desc,5000)||null,s.id,int(b.product,1,1e9,0)]);return J({msg:'Product updated'});}
+      await query('UPDATE store_products SET sell_price=?,title=?,image=?,description=? WHERE store_id=? AND product_id=?',[price,str(b.title,200)||null,imgs,str(b.desc,5000)||null,s.id,int(b.product,1,1e9,0)]);await query('UPDATE store_products SET meta_title=?,meta_description=?,image_alt=? WHERE store_id=? AND product_id=?',[str(b.meta_title,160)||null,str(b.meta_description,300)||null,str(b.image_alt,200)||null,s.id,int(b.product,1,1e9,0)]);return J({msg:'Product updated'});}
     await ensureCols();
     // social links must be real http(s) addresses
     const url=v=>{v=String(v||'').trim();if(!v)return null;v=/^https?:\/\//i.test(v)?v:'https://'+v;return safeUrl(v);};
@@ -31,7 +32,7 @@ export async function POST(req){
       const root=(process.env.ROOT_DOMAIN||'').toLowerCase().replace(/:\d+$/,'');
       const d=String(b.domain||'').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'').trim()||null;
       if(d&&(!domainOk(d)||(root&&(d===root||d.endsWith('.'+root)))))return J({error:'Enter a valid domain like myshop.com'},400);
-      await query('UPDATE stores SET meta_title=?,meta_description=?,custom_domain=? WHERE id=?',[str(b.meta_title,160)||null,str(b.meta_description,300)||null,d,s.id]);return J({msg:'Saved'});}
+      await query('UPDATE stores SET meta_title=?,meta_description=?,custom_domain=? WHERE id=?',[str(b.meta_title,160)||null,str(b.meta_description,300)||null,d,s.id]);await query('UPDATE stores SET ga_id=?,gtm_id=?,pixel_id=?,gsc_code=? WHERE id=?',[str(b.ga_id,40)||null,str(b.gtm_id,40)||null,str(b.pixel_id,30)||null,str(gsc(b.gsc_code)?.google,120)||null,s.id]);return J({msg:'Saved'});}
     if(b.op==='addpage'){const title=str(b.title,120);if(!title)return J({error:'Enter a page title'},400);await query('INSERT INTO store_pages(store_id,title,slug,content) VALUES(?,?,?,?)',[s.id,title,slugify(title),str(b.content,20000)]);return J({msg:'Page added'});}
     if(b.op==='delpage'){await query('DELETE FROM store_pages WHERE id=? AND store_id=?',[int(b.id,1,1e9,0),s.id]);return J({});}
     if(b.op==='status'&&ST.includes(b.status)){await query('UPDATE orders SET status=? WHERE id=? AND store_id=?',[b.status,int(b.id,1,1e9,0),s.id]);return J({msg:'Status updated'});}
