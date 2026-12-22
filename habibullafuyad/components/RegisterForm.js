@@ -44,7 +44,7 @@ export default function RegisterForm({districts,packages,defaultRef=''}){
   if(done)return <div className={Box+' text-center py-10'}><h2 className="text-xl font-semibold">রেজিস্ট্রেশন সম্পন্ন হয়েছে</h2><p className="text-sm text-gray-600 mt-2">অ্যাডমিন অনুমোদন দিলে লগইন করতে পারবেন।</p><a href="/login" className={BTN+' block mt-6'}>লগইন পেজে যান</a></div>;
   const eye=<button type="button" onClick={()=>setSee(!see)} className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#d9610d]">{see?'লুকান':'দেখুন'}</button>;
   const radio=p=><input type="radio" name="package" value={p.id} checked={v.package===String(p.id)} onChange={set('package')} className="accent-[#ea580c] w-4 h-4 shrink-0"/>;
-  const feats=(p,c)=>{const f=list(p.features_en).length?list(p.features_en):list(p.features_bn);return f.length?<ul className="mt-4 space-y-2 text-sm">{f.map((x,i)=><li key={i} className="flex gap-2"><span className={c}>✓</span>{x}</li>)}</ul>:null;};
+  const feats=(p,c)=>{const f=list(p.features_en).length?list(p.features_en):list(p.features_bn);return f.length?<ul className="mt-4 space-y-2 text-sm">{f.map((x,i)=>String(x).startsWith('-')?<li key={i} className="flex gap-2 text-gray-400 line-through">✕ {String(x).slice(1)}</li>:<li key={i} className="flex gap-2"><span className={c}>✓</span>{x}</li>)}</ul>:null;};
   const active=paid.find(p=>String(p.id)===v.package)||paid[0];
   return <form onSubmit={submit} noValidate>
     <ol className="flex items-start justify-center gap-3 mt-7">{STEPS.map((s,i)=><li key={s} className="flex items-start gap-3">

@@ -10,3 +10,9 @@ export const GROUPS=[
 ['cta','Call-to-action banner',[['cta_t','Title','আপনার ব্যবসা শুরু করতে প্রস্তুত?'],['cta_s','Text','ইনভেন্টরি ছাড়াই ব্যবসা করুন — আজই যুক্ত হোন!'],['cta_b','Button','ফ্রিতে আপনার স্টোর তৈরি করুন →']]],
 ];
 export const D=Object.fromEntries(GROUPS.flatMap(g=>g[2]).map(([k,,v])=>[k,v]));
+
+// video side box, package heading and branches (edited in Admin > Home page)
+const extra=(id,title,rows)=>{let g=GROUPS.find(x=>x[0]===id);if(!g){g=[id,title,[]];GROUPS.push(g);}g[2].push(...rows);for(const [k,,d] of rows)D[k]=d;};
+extra('video','Video',[['vbox_t','Side box title','কিভাবে কাজ শুরু করবেন'],['vbox_d','Side box content','অ্যাকাউন্ট খুলুন, প্রোডাক্ট বেছে নিন এবং নিজের স্টোর থেকে বিক্রি শুরু করুন।'],['vbox_b','Side box button text','রেজিস্টার করুন'],['vbox_l','Side box button link','/register']]);
+extra('plans','Packages (price and features are in Admin > Packages)',[['plan_t','Heading','আমাদের প্যাকেজ']]);
+extra('branch','Branches (empty name = hidden)',[['br_t','Heading','আমাদের ব্রাঞ্চ'],...[1,2,3,4,5,6,7,8].flatMap(i=>[['br'+i+'n','Branch '+i+' name',''],['br'+i+'a','Branch '+i+' address',''],['br'+i+'m','Branch '+i+' mentor',''],['br'+i+'p','Branch '+i+' phone',''],['br'+i+'g','Branch '+i+' Google Map link','']])]);

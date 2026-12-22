@@ -32,7 +32,7 @@ export async function POST(req){
       const root=(process.env.ROOT_DOMAIN||'').toLowerCase().replace(/:\d+$/,'');
       const d=String(b.domain||'').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'').trim()||null;
       if(d&&(!domainOk(d)||(root&&(d===root||d.endsWith('.'+root)))))return J({error:'Enter a valid domain like myshop.com'},400);
-      await query('UPDATE stores SET meta_title=?,meta_description=?,custom_domain=? WHERE id=?',[str(b.meta_title,160)||null,str(b.meta_description,300)||null,d,s.id]);await query('UPDATE stores SET ga_id=?,gtm_id=?,pixel_id=?,gsc_code=? WHERE id=?',[str(b.ga_id,40)||null,str(b.gtm_id,40)||null,str(b.pixel_id,30)||null,str(gsc(b.gsc_code)?.google,120)||null,s.id]);return J({msg:'Saved'});}
+      await query('UPDATE stores SET meta_title=?,meta_description=?,custom_domain=? WHERE id=?',[str(b.meta_title,160)||null,str(b.meta_description,300)||null,d,s.id]);await query('UPDATE stores SET ga_id=?,pixel_id=?,gsc_code=? WHERE id=?',[str(b.ga_id,40)||null,str(b.pixel_id,30)||null,str(gsc(b.gsc_code)?.google,120)||null,s.id]);return J({msg:'Saved'});}
     if(b.op==='addpage'){const title=str(b.title,120);if(!title)return J({error:'Enter a page title'},400);await query('INSERT INTO store_pages(store_id,title,slug,content) VALUES(?,?,?,?)',[s.id,title,slugify(title),str(b.content,20000)]);return J({msg:'Page added'});}
     if(b.op==='delpage'){await query('DELETE FROM store_pages WHERE id=? AND store_id=?',[int(b.id,1,1e9,0),s.id]);return J({});}
     if(b.op==='status'&&ST.includes(b.status)){await query('UPDATE orders SET status=? WHERE id=? AND store_id=?',[b.status,int(b.id,1,1e9,0),s.id]);return J({msg:'Status updated'});}

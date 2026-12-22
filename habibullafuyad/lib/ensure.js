@@ -6,10 +6,11 @@ let done=false;
 export async function ensureCols(){
   if(done)return;
   try{
-    for(const [t,c,d] of COLS){
-      const r=await query("SELECT COUNT(*) n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?",[t,c]);
-      if(!Number(r[0].n))await query(`ALTER TABLE ${t} ADD COLUMN ${c} ${d}`);
-    }
+    // one lookup instead of one per column: much faster cold start
+    const have=new Set((await query("SELECT TABLE_NAME t,COLUMN_NAME c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('stores','products','store_products')")).map(r=>r.t+'.'+r.c));
+    for(const [t,c,d] of COLS)if(!have.has(t+'.'+c))await query(`ALTER TABLE ${t} ADD COLUMN ${c} ${d}`);
     done=true;
+    for(const [n,on] of [['ix_p_active','products(is_active,id)'],['ix_p_cat','products(category_id,is_active,id)'],['ix_oi_product','order_items(product_id)']])
+      await query(`CREATE INDEX ${n} ON ${on}`).catch(()=>{}); // already exists
   }catch(e){console.error('ensureCols',e.message);}
 }

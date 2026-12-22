@@ -6,4 +6,5 @@ const headers=[
   // safe subset of CSP: blocks plugins, <base> tricks, framing by other sites and forms posting elsewhere
   {key:'Content-Security-Policy',value:"object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"},
   {key:'Cross-Origin-Opener-Policy',value:'same-origin'}];
-module.exports={poweredByHeader:false,async headers(){return [{source:'/(.*)',headers}];}};
+// image optimizer is not used by this site: switching it off closes that attack surface
+module.exports={poweredByHeader:false,images:{unoptimized:true},async headers(){return [{source:'/(.*)',headers}];}};
